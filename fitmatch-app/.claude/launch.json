@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fitmatch",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "start-dev.bat"],
+      "port": 5180
+    }
+  ]
+}
