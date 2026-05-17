@@ -28,6 +28,7 @@ export default function CompareScreen({ items, onBack, onItemsChange }) {
   const [inlineEditsA, setInlineEditsA]         = useState({})
   const [inlineEditsB, setInlineEditsB]         = useState({})
   const [savedMsg, setSavedMsg]                 = useState(false)
+  const [sizeChartViewer, setSizeChartViewer]   = useState(null)
 
   const categoryItems   = selectedCategory ? items.filter(i => i.category === selectedCategory) : []
   const fields          = MEASUREMENT_FIELDS[selectedCategory] || []
@@ -214,6 +215,17 @@ export default function CompareScreen({ items, onBack, onItemsChange }) {
   // ── Main compare screen ────────────────────────────────────────────────────
   return (
     <div className="screen compare-screen">
+      {sizeChartViewer && (
+        <div className="compare-sizechart-overlay" onClick={() => setSizeChartViewer(null)}>
+          <div className="compare-sizechart-modal" onClick={e => e.stopPropagation()}>
+            <div className="compare-sizechart-modal-header">
+              <span>{sizeChartViewer.name} 사이즈표</span>
+              <button onClick={() => setSizeChartViewer(null)}>닫기</button>
+            </div>
+            <img src={sizeChartViewer.url} alt="사이즈표" className="compare-sizechart-modal-img" />
+          </div>
+        </div>
+      )}
       <header className="screen-header">
         <button className="icon-btn" onClick={onBack}><IconChevronLeft /></button>
         <h1 className="screen-title">비교하기</h1>
@@ -316,6 +328,45 @@ export default function CompareScreen({ items, onBack, onItemsChange }) {
                   </div>
                 )}
 
+                {/* Size chart comparison */}
+                {(itemA.sizeChartData || itemB.sizeChartData) && (
+                  <div className="compare-card">
+                    <div className="compare-card-title">사이즈표 비교</div>
+                    <div className="compare-sizechart-grid">
+                      <div className="compare-sizechart-item">
+                        <div className="compare-sizechart-item-name compare-col-a">{itemA.name || 'A'}</div>
+                        {itemA.sizeChartData ? (
+                          <>
+                            <img src={itemA.sizeChartData} alt="A 사이즈표" className="compare-sizechart-thumb"
+                              onClick={() => setSizeChartViewer({ url: itemA.sizeChartData, name: itemA.name || 'A' })} />
+                            <button className="compare-sizechart-view-btn"
+                              onClick={() => setSizeChartViewer({ url: itemA.sizeChartData, name: itemA.name || 'A' })}>
+                              확대 보기
+                            </button>
+                          </>
+                        ) : (
+                          <div className="compare-sizechart-empty">사이즈표 없음</div>
+                        )}
+                      </div>
+                      <div className="compare-sizechart-item">
+                        <div className="compare-sizechart-item-name compare-col-b">{itemB.name || 'B'}</div>
+                        {itemB.sizeChartData ? (
+                          <>
+                            <img src={itemB.sizeChartData} alt="B 사이즈표" className="compare-sizechart-thumb"
+                              onClick={() => setSizeChartViewer({ url: itemB.sizeChartData, name: itemB.name || 'B' })} />
+                            <button className="compare-sizechart-view-btn"
+                              onClick={() => setSizeChartViewer({ url: itemB.sizeChartData, name: itemB.name || 'B' })}>
+                              확대 보기
+                            </button>
+                          </>
+                        ) : (
+                          <div className="compare-sizechart-empty">사이즈표 없음</div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Measurement comparison */}
                 <div className="compare-card">
                   <div className="compare-card-title">치수 비교</div>
@@ -326,7 +377,30 @@ export default function CompareScreen({ items, onBack, onItemsChange }) {
                     <div className="compare-measure-diff-cell">차이</div>
                   </div>
                   {compareRows.length === 0 ? (
-                    <p className="compare-no-measure">아직 비교할 치수가 없어요.</p>
+                    <>
+                      <p className="compare-no-measure">
+                        {(itemA.sizeChartData || itemB.sizeChartData)
+                          ? '입력된 치수는 부족하지만, 저장된 사이즈표를 보면서 비교할 수 있어요.'
+                          : '아직 비교할 치수가 없어요.'}
+                      </p>
+                      <div className="compare-add-actions">
+                        {itemA.sizeChartData && (
+                          <button className="btn-ghost-sm"
+                            onClick={() => setSizeChartViewer({ url: itemA.sizeChartData, name: itemA.name || 'A' })}>
+                            A 사이즈표 보기
+                          </button>
+                        )}
+                        {itemB.sizeChartData && (
+                          <button className="btn-ghost-sm"
+                            onClick={() => setSizeChartViewer({ url: itemB.sizeChartData, name: itemB.name || 'B' })}>
+                            B 사이즈표 보기
+                          </button>
+                        )}
+                        <button className="btn-ghost-sm" onClick={() => setSelectingFor('A')}>
+                          <IconEdit size={13} /> 치수 추가하기
+                        </button>
+                      </div>
+                    </>
                   ) : (
                     compareRows.map(row => (
                       <MeasureRow
@@ -338,18 +412,6 @@ export default function CompareScreen({ items, onBack, onItemsChange }) {
                         onEditB={v => setInlineEditsB(e => ({ ...e, [row.key]: v }))}
                       />
                     ))
-                  )}
-
-                  {/* Empty-state quick actions */}
-                  {compareRows.length === 0 && (
-                    <div className="compare-add-actions">
-                      <button className="btn-ghost-sm" onClick={() => setSelectingFor('A')}>
-                        <IconEdit size={13} /> A 치수 추가하기
-                      </button>
-                      <button className="btn-ghost-sm" onClick={() => setSelectingFor('B')}>
-                        <IconEdit size={13} /> B 치수 추가하기
-                      </button>
-                    </div>
                   )}
 
                   {hasInlineEdits && (

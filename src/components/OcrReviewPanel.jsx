@@ -445,7 +445,7 @@ export default function OcrReviewPanel({ imageData, category, itemSize, onApply,
               </div>
               <p className="ocr-failed-msg">자동 인식은 어려웠어요.</p>
               <p className="ocr-failed-sub">
-                사이즈표를 보면서 필요한 치수만 입력할 수 있어요.
+                사이즈표 이미지는 저장해둘게요. 사이즈표를 보면서 필요한 치수만 직접 입력할 수 있어요.
               </p>
               {failDiag && <p className="ocr-fail-diag">{FAILURE_MESSAGES[failureType]} ({failDiag})</p>}
 

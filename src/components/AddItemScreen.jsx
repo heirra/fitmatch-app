@@ -6,6 +6,7 @@ import {
 } from '../lib/measurements'
 import { addItem, updateItem, loadItems } from '../lib/storage'
 import { isLikelySizeChartText, runOcr } from '../lib/ocr'
+import { compressImageForStorage } from '../lib/imageUtils'
 import OcrReviewPanel from './OcrReviewPanel'
 import { IconChevronLeft, IconCamera } from './Icons'
 
@@ -47,7 +48,7 @@ function migrateQuickTags(qt) {
 
 const EMPTY_FORM = {
   name: '', brand: '', size: '', category: 'top', memo: '',
-  purchaseSource: '', quickTags: { ...EMPTY_QUICK_TAGS },
+  purchaseSource: '', productUrl: '', quickTags: { ...EMPTY_QUICK_TAGS },
   measurements: {}, photoData: null, sizeChartData: null,
   fit: '', materials: [],
 }
@@ -61,6 +62,7 @@ function initForm(editItem, initialCategory) {
     category:       editItem.category       ?? 'top',
     memo:           editItem.memo           ?? '',
     purchaseSource: editItem.purchaseSource ?? '',
+    productUrl:     editItem.productUrl     ?? '',
     quickTags:      migrateQuickTags(editItem.quickTags),
     measurements:   editItem.measurements   ?? {},
     photoData:      editItem.photoData      ?? null,
@@ -161,7 +163,8 @@ export default function AddItemScreen({ editItem, initialCategory, onSave, onCan
 
   async function handlePhotoUpload(e) {
     const file = e.target.files?.[0]; if (!file) return
-    const dataUrl = await readFile(file)
+    const raw = await readFile(file)
+    const dataUrl = await compressImageForStorage(raw, { maxWidth: 1200, quality: 0.78 })
     setField('photoData', dataUrl); setPhotoCheckPending({ dataUrl }); e.target.value = ''
   }
 
@@ -185,7 +188,8 @@ export default function AddItemScreen({ editItem, initialCategory, onSave, onCan
 
   async function handleChartUpload(e) {
     const file = e.target.files?.[0]; if (!file) return
-    const dataUrl = await readFile(file)
+    const raw = await readFile(file)
+    const dataUrl = await compressImageForStorage(raw, { maxWidth: 1200, quality: 0.85 })
     setField('sizeChartData', dataUrl); setOcrPanel({ imageData: dataUrl }); e.target.value = ''
   }
 
@@ -315,6 +319,15 @@ export default function AddItemScreen({ editItem, initialCategory, onSave, onCan
                 value={form.purchaseSource} onChange={e => setField('purchaseSource', e.target.value)} />
             )}
           </div>
+
+          {/* 상품 링크 */}
+          <div className="form-field">
+            <label className="form-label">상품 링크 <span className="form-label-opt">선택</span></label>
+            <input className="form-input" type="url" inputMode="url"
+              placeholder="예: https://..."
+              value={form.productUrl} onChange={e => setField('productUrl', e.target.value)} />
+            <p className="product-url-hint">나중에 사이즈표를 다시 확인할 때 유용해요.</p>
+          </div>
         </section>
 
         {/* ── 빠른 태그 ── */}
@@ -359,10 +372,13 @@ export default function AddItemScreen({ editItem, initialCategory, onSave, onCan
               >
                 {helperText && <p className="measure-helper-text">💡 {helperText}</p>}
                 {form.sizeChartData ? (
-                  <button className="btn-ocr-trigger" style={{ marginBottom: 12 }}
-                    onClick={() => setOcrPanel({ imageData: form.sizeChartData })}>
-                    <IconCamera size={13} /> 사이즈표 읽기
-                  </button>
+                  <div style={{ marginBottom: 12 }}>
+                    <button className="btn-ocr-trigger"
+                      onClick={() => setOcrPanel({ imageData: form.sizeChartData })}>
+                      <IconCamera size={13} /> 자동으로 읽어보기
+                    </button>
+                    <p className="ocr-helper-text">자동 인식이 어려우면 사이즈표를 보면서 직접 입력할 수 있어요.</p>
+                  </div>
                 ) : (
                   <button className="btn-ocr-trigger btn-ocr-upload" style={{ marginBottom: 12 }}
                     onClick={() => chartRef.current?.click()}>
@@ -443,7 +459,7 @@ export default function AddItemScreen({ editItem, initialCategory, onSave, onCan
                     <div className="chart-preview-actions">
                       <button className="btn-ocr-trigger"
                         onClick={() => setOcrPanel({ imageData: form.sizeChartData })}>
-                        <IconCamera size={13} /> 치수 읽기
+                        <IconCamera size={13} /> 자동으로 읽어보기
                       </button>
                       <button className="btn-ghost-sm" onClick={() => chartRef.current?.click()}>
                         사진 변경
@@ -516,7 +532,7 @@ function PhotoSlot({ label, image, onUpload, fileRef, hint, hasOcr, onOcr }) {
         </button>
         {hasOcr && (
           <button className="btn-ocr-mini" onClick={e => { e.stopPropagation(); onOcr() }}>
-            치수 읽기
+            자동으로 읽기
           </button>
         )}
       </div>

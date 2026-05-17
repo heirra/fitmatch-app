@@ -2392,3 +2392,172 @@ img { display: block; max-width: 100%; object-fit: cover; }
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 4px; }
+
+/* ─── Compare: size chart section ───────────────────────── */
+.compare-sizechart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px;
+}
+
+.compare-sizechart-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.compare-sizechart-item-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.compare-sizechart-thumb {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  cursor: zoom-in;
+  background: var(--surface-muted);
+}
+
+.compare-sizechart-view-btn {
+  width: 100%;
+  height: 32px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+  cursor: pointer;
+}
+.compare-sizechart-view-btn:hover {
+  background: #EBF5F0;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.compare-sizechart-empty {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-muted);
+  border: 1.5px dashed var(--border-light);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ─── Compare: size chart modal overlay ─────────────────── */
+.compare-sizechart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 350;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.compare-sizechart-modal {
+  background: #FFFFFF;
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 420px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.compare-sizechart-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.compare-sizechart-modal-header button {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.compare-sizechart-modal-header button:hover { background: var(--surface-muted-strong); color: var(--primary); }
+
+.compare-sizechart-modal-img {
+  width: 100%;
+  max-height: calc(90vh - 58px);
+  object-fit: contain;
+  display: block;
+}
+
+/* ─── Detail screen: size chart view button ─────────────── */
+.detail-chart-view-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  height: 38px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.detail-chart-view-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #EBF5F0;
+}
+
+/* ─── Detail screen: product link ───────────────────────── */
+.detail-product-link {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-all;
+}
+.detail-product-link:hover { opacity: 0.8; }
+
+/* ─── Add screen: product URL field ─────────────────────── */
+.product-url-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* ─── OCR: helper text ───────────────────────────────────── */
+.ocr-helper-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}

@@ -22,7 +22,7 @@ export default function ItemDetailScreen({ item, onEdit, onDelete, onBack }) {
   }
   const qtValues = quickTagValues(item.quickTags)
 
-  const hasMeta = item.fit || (item.materials?.length) || (item.occasions?.length) || (item.seasons?.length) || (item.tags?.length) || qtValues.length > 0 || item.purchaseSource || item.memo
+  const hasMeta = item.fit || (item.materials?.length) || (item.occasions?.length) || (item.seasons?.length) || (item.tags?.length) || qtValues.length > 0 || item.purchaseSource || item.productUrl || item.memo
 
   return (
     <div className="screen detail-screen">
@@ -83,6 +83,9 @@ export default function ItemDetailScreen({ item, onEdit, onDelete, onBack }) {
           <div className="detail-card">
             <div className="detail-card-title">사이즈표 사진</div>
             <img src={item.sizeChartData} alt="사이즈표" className="detail-chart-img" onClick={() => setImageView(item.sizeChartData)} />
+            <button className="detail-chart-view-btn" onClick={() => setImageView(item.sizeChartData)}>
+              사이즈표 보기
+            </button>
           </div>
         )}
 
@@ -93,6 +96,15 @@ export default function ItemDetailScreen({ item, onEdit, onDelete, onBack }) {
               <div className="detail-meta-row-item">
                 <span className="detail-meta-key">구매처</span>
                 <span className="detail-meta-chip">{item.purchaseSource}</span>
+              </div>
+            )}
+            {item.productUrl && (
+              <div className="detail-meta-row-item">
+                <span className="detail-meta-key">링크</span>
+                <a href={item.productUrl} target="_blank" rel="noopener noreferrer"
+                  className="detail-product-link">
+                  상품 링크 열기 ↗
+                </a>
               </div>
             )}
             {qtValues.length > 0 && (
